@@ -57,15 +57,11 @@ With phone setup on, the Playlists screen shows a QR code. When you scan it, you
 
 **How it works:** the QR code holds a random one‑time channel name and a secret key. The key sits in the part of the link after `#`, and browsers never send that part to any server. Your phone encrypts the details with that key (ChaCha20 + HMAC‑SHA256) and hands them to a relay, [ntfy.sh](https://ntfy.sh), a free public service. The TV collects the message, decrypts it, and sends back an encrypted "got it". The relay only ever sees scrambled data.
 
-**One‑time setup:** host the phone page anywhere on the web over https. GitHub Pages is free:
-1. Create a free account at github.com. Then make a new **public** repository, called something like `tuner-phone`.
-2. Upload `phone/index.html` from this folder to the repository (*Add file → Upload files*).
-3. In the repository, open **Settings → Pages**. Under *Branch*, choose **main** and **/(root)**, then save. After a minute, your page is live at `https://<your-username>.github.io/tuner-phone/`.
-4. Open `js/config.js` and paste that address into `pairPage`:
-   ```js
-   pairPage: 'https://<your-username>.github.io/tuner-phone/',
-   ```
-5. Package and install the app on the TV as described above.
+**Setup:** the phone page is already set to `https://dgoiana.github.io/tuner-tv/phone/` in `js/config.js`. It goes live once this repository is public and GitHub Pages is on:
+1. On GitHub, open this repository → **Settings → General → Danger Zone → Change visibility → Public**.
+2. Open **Settings → Pages**. Under *Branch*, choose **main** and **/(root)**, then save. After about a minute, the phone page is live.
+
+If you host the phone page somewhere else, put its address in `pairPage` in `js/config.js`.
 
 If `pairPage` is empty, the QR code is hidden and you type your playlist with the remote instead. To use your own ntfy server instead of the public one, set `relay` in `js/config.js`. The TV passes it to the phone page automatically.
 

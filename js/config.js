@@ -14,7 +14,7 @@ var TUNER_CONFIG = {
   // Web address where you host phone/index.html (see README → "Phone setup").
   // Example: 'https://yourname.github.io/tuner-phone/'
   // Leave empty to hide the QR code.
-  pairPage: '',
+  pairPage: 'https://dgoiana.github.io/tuner-tv/phone/',
 
   // Relay that carries the encrypted message from your phone to the TV.
   // The public ntfy.sh service works out of the box; you can also point this
