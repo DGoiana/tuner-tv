@@ -6,6 +6,11 @@ var TUNER_CONFIG = {
   // You can also change it any time on the TV under Settings → Theme.
   theme: 'midnight',
 
+  // Welcome animation when the app opens, and the name it greets.
+  // Both can also be changed on the TV under Settings → Welcome animation.
+  welcome: true,
+  welcomeName: 'Diogo',
+
   // Web address where you host phone/index.html (see README → "Phone setup").
   // Example: 'https://yourname.github.io/tuner-phone/'
   // Leave empty to hide the QR code.

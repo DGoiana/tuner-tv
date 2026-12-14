@@ -585,6 +585,11 @@
     }
     h += '</div>';
 
+    h += '<h2>Welcome animation</h2>' +
+      '<div class="row2"><div class="focusable btn seg' + (welcomeOn() ? ' on' : '') + '" data-act="welcome-toggle">' + (welcomeOn() ? 'On' : 'Off') + '</div>' +
+      field('welcome-name', 'Your name') +
+      '<div class="focusable btn" data-act="welcome-play">Play it now</div></div>';
+
     h += '<h2>More</h2>';
     if (!manual) h += '<div class="focusable btn ghost" data-act="manual">Type it with the remote instead</div>';
     h += '<div class="focusable btn ghost" data-act="demo">Try the demo channels</div>';
@@ -594,7 +599,42 @@
     for (var id in SET.draft) {
       if (SET.draft.hasOwnProperty(id) && $(id)) $(id).value = SET.draft[id];
     }
+    if ($('welcome-name') && SET.draft['welcome-name'] == null) $('welcome-name').value = welcomeName();
     drawPairCard();
+  }
+
+  /* ================= welcome intro ================= */
+  var CFG = window.TUNER_CONFIG || {};
+
+  function welcomeOn() { return Store.get('welcomeOn', CFG.welcome !== false); }
+  function welcomeName() { return Store.get('welcomeName', CFG.welcomeName || ''); }
+
+  function playWelcome() {
+    var root = document.documentElement;
+    var name = welcomeName().replace(/^\s+|\s+$/g, '');
+    var second = name ? name + '.' : 'welcome.';
+    $('w-name').textContent = second;
+    var longest = Math.max(6, second.length);
+    $('w-words').style.fontSize = Math.min(240, Math.floor(1700 / (longest * 0.62))) + 'px';
+    root.classList.remove('welcome', 'welcome-skip');
+    void root.offsetWidth; // restart the CSS animations
+    root.classList.add('welcome');
+    S.welcome = true;
+    clearTimeout(timers.welcome);
+    timers.welcome = setTimeout(function () { endWelcome(false); }, 4500);
+  }
+
+  function endWelcome(skip) {
+    if (!S.welcome) return;
+    S.welcome = false;
+    clearTimeout(timers.welcome);
+    var root = document.documentElement;
+    if (skip) {
+      root.classList.add('welcome-skip');
+      setTimeout(function () { root.classList.remove('welcome', 'welcome-skip'); }, 380);
+    } else {
+      root.classList.remove('welcome');
+    }
   }
 
   /* ================= themes ================= */
@@ -753,7 +793,13 @@
     startPairing();
   }
 
+  function saveWelcomeName() {
+    var el = $('welcome-name');
+    if (el) { Store.set('welcomeName', el.value.replace(/^\s+|\s+$/g, '')); delete SET.draft['welcome-name']; }
+  }
+
   function closeSettings() {
+    saveWelcomeName();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('settings').className = '';
     Pair.stop();
@@ -806,6 +852,16 @@
         renderSettings(!S.playlists.length);
         setSettingFocus($('settings-body').querySelector('.focusable'));
         break;
+      case 'welcome-toggle':
+        Store.set('welcomeOn', !welcomeOn());
+        el.textContent = welcomeOn() ? 'On' : 'Off';
+        if (welcomeOn()) el.classList.add('on'); else el.classList.remove('on');
+        break;
+      case 'welcome-play':
+        saveWelcomeName();
+        closeSettings();
+        playWelcome();
+        break;
       case 'theme':
         applyTheme(el.getAttribute('data-theme'), true);
         renderSettings(!S.playlists.length);
@@ -853,6 +909,9 @@
   function settingsKey(k) {
     var ae = document.activeElement;
     if (ae && ae.tagName === 'INPUT') {
+      if (ae.id === 'welcome-name' && (k === K.IME_DONE || k === K.ENTER || k === K.DOWN || k === K.UP || k === K.BACK || k === K.IME_CANCEL)) {
+        setTimeout(saveWelcomeName, 0);
+      }
       if (k === K.IME_DONE || k === K.ENTER || k === K.DOWN) { ae.blur(); settingsMove('down'); return true; }
       if (k === K.IME_CANCEL || k === K.BACK || k === K.UP) { ae.blur(); if (k === K.UP) settingsMove('up'); return true; }
       return false; // let the keyboard type
@@ -1036,6 +1095,7 @@
     var k = normalizeKey(e, typing);
     var handled = false;
 
+    if (S.welcome) { endWelcome(true); e.preventDefault(); return; }
     if (S.loading) { e.preventDefault(); return; }
 
     if (S.zone === 'settings') {
@@ -1127,11 +1187,12 @@
     applyGroup(1);
     setZone('groups');
     updateInfo();
+    if (welcomeOn()) playWelcome();
     loadActive();
   }
 
   // expose a few hooks for automated testing in a browser
-  window.TunerDebug = { state: S, playChannel: playChannel, enterFull: enterFull };
+  window.TunerDebug = { state: S, playChannel: playChannel, enterFull: enterFull, playWelcome: function () { playWelcome(); } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

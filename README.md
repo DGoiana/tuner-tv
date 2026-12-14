@@ -13,6 +13,7 @@ Tuner does not include any channels. Only use playlists that you have the right 
 - Number keys jump straight to a channel number. Up and down (or CH+/CH−) switch channels in full screen
 - Can hold several playlists and switch between them
 - **Phone setup:** scan a QR code on the TV and paste your playlist on your phone. The details are encrypted end to end
+- A welcome animation when the app opens ("Hello, Diogo."). Press any key to skip it
 - Four colour themes you can switch between on the TV: Midnight, Ocean, Berry and Graphite
 - Fast with very large playlists: the list only draws the rows on screen, and 60,000 channels parse in about 0.1 s
 
@@ -70,6 +71,9 @@ If `pairPage` is empty, the QR code is hidden and you type your playlist with th
 
 ## Colour theme
 There are four themes to pick from on the TV, under **Settings → Theme**: Midnight (blue, the default), Ocean (teal), Berry (pink) and Graphite (black and white). Your choice is remembered. `theme` in `js/config.js` only sets which one the app starts with.
+
+## Welcome animation
+When the app opens, it greets you by name, then zooms through into the channel list. Press any key to skip it. Under **Settings → Welcome animation** on the TV, you can turn it on or off, change the name, or replay it. The starting values are `welcome` and `welcomeName` in `js/config.js`.
 
 ## First run
 When Tuner first opens, it shows the Playlists screen:

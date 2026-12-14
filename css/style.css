@@ -12,6 +12,8 @@
   --glow: rgba(110, 125, 255, 0.16);
   --focus-bg: #eef1ff;
   --focus-ink: #0b0f1e;
+  --accent-2: #6ee7d8;
+  --accent-3: #c06bff;
   --live: #4fe0a0;
   --err: #ff6b7d;
 }
@@ -19,19 +21,19 @@
 html.theme-ocean {
   --bg: #06161b; --surface: rgba(120, 230, 220, 0.06); --surface-2: rgba(120, 230, 220, 0.11); --line: rgba(120, 230, 220, 0.12);
   --text: #e9fbf8; --soft: #a9cbc6; --muted: #5f8781; --accent: #39d9c0; --glow: rgba(57, 217, 192, 0.13);
-  --focus-bg: #e9fbf8; --focus-ink: #06161b;
+  --focus-bg: #e9fbf8; --focus-ink: #06161b; --accent-2: #6aa8ff; --accent-3: #3fe38a;
 }
 /* Berry */
 html.theme-berry {
   --bg: #140b16; --surface: rgba(255, 160, 200, 0.06); --surface-2: rgba(255, 160, 200, 0.11); --line: rgba(255, 160, 200, 0.12);
   --text: #fdeef4; --soft: #d4b3c3; --muted: #8a6879; --accent: #ff7aa2; --glow: rgba(255, 90, 150, 0.14);
-  --focus-bg: #fdeef4; --focus-ink: #140b16;
+  --focus-bg: #fdeef4; --focus-ink: #140b16; --accent-2: #ffb36b; --accent-3: #a96bff;
 }
 /* Graphite */
 html.theme-graphite {
   --bg: #0d0d0f; --surface: rgba(255, 255, 255, 0.05); --surface-2: rgba(255, 255, 255, 0.09); --line: rgba(255, 255, 255, 0.1);
   --text: #f4f4f5; --soft: #b8b8bf; --muted: #71717a; --accent: #f4f4f5; --glow: rgba(255, 255, 255, 0.05);
-  --focus-bg: #f4f4f5; --focus-ink: #0d0d0f;
+  --focus-bg: #f4f4f5; --focus-ink: #0d0d0f; --accent-2: #9a9aa3; --accent-3: #d4d4d8;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -293,3 +295,44 @@ body.fullscreen #osd.show { display: flex; }
   box-shadow: 0 12px 40px rgba(0,0,0,0.45); display: none;
 }
 #toast.show { display: block; }
+
+/* ---------- welcome intro (Aurora) ---------- */
+#welcome { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 50; display: none; overflow: hidden; }
+html.welcome #welcome { display: block; }
+#welcome .w-sky { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: var(--bg); }
+#welcome .w-sky i { position: absolute; display: block; border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+#welcome .w-b1 { width: 1500px; height: 900px; left: -300px; top: -250px; background: radial-gradient(ellipse, var(--accent), rgba(0,0,0,0) 65%); }
+#welcome .w-b2 { width: 1400px; height: 1000px; left: 870px; top: 150px; background: radial-gradient(ellipse, var(--accent-2), rgba(0,0,0,0) 65%); }
+#welcome .w-b3 { width: 1200px; height: 800px; left: 400px; top: 730px; background: radial-gradient(ellipse, var(--accent-3), rgba(0,0,0,0) 65%); }
+#welcome .w-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; }
+#welcome .w-words { font-size: 240px; font-weight: 800; letter-spacing: -0.033em; will-change: transform, opacity; }
+#welcome .w-line { overflow: hidden; height: 1.3em; }
+#welcome .w-second { margin-top: -0.24em; }
+#welcome .w-line > div { height: 1.3em; line-height: 1.04em; padding-bottom: 0.26em; box-sizing: border-box; white-space: nowrap; will-change: transform; }
+#welcome .w-dot { color: var(--accent); }
+#welcome .w-l2 {
+  color: var(--accent);
+  background: -webkit-linear-gradient(left, var(--accent), var(--accent-2));
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+html.welcome #welcome .w-sky { animation: wSkyOut 0.8s ease-in 3.2s both; }
+html.welcome #welcome .w-b1 { animation: wDrift1 4.2s ease-in-out 0s both; }
+html.welcome #welcome .w-b2 { animation: wDrift2 4.2s ease-in-out 0.15s both; }
+html.welcome #welcome .w-b3 { animation: wDrift3 4.2s ease-in-out 0.3s both; }
+html.welcome #welcome .w-l1 { animation: wRise 1s cubic-bezier(.16,1,.3,1) 0.5s both; }
+html.welcome #welcome .w-l2 { animation: wRise 1s cubic-bezier(.16,1,.3,1) 0.72s both; }
+html.welcome #welcome .w-words { animation: wZoom 0.75s cubic-bezier(.6,0,.9,.4) 3.05s both; }
+html.welcome #browse { animation: wAppIn 1s cubic-bezier(.16,1,.3,1) 3.35s both; }
+html.welcome-skip #welcome { animation: wFade 0.35s ease-out both; }
+html.welcome-skip #browse { animation: none; }
+
+@keyframes wSkyOut { to { opacity: 0; } }
+@keyframes wDrift1 { 0% { opacity: 0; transform: translate(-200px, 0) rotate(-8deg); } 30% { opacity: 0.55; } 100% { opacity: 0.55; transform: translate(300px, 80px) rotate(6deg); } }
+@keyframes wDrift2 { 0% { opacity: 0; transform: translate(200px, 0); } 30% { opacity: 0.42; } 100% { opacity: 0.42; transform: translate(-300px, -60px); } }
+@keyframes wDrift3 { 0% { opacity: 0; transform: translate(0, 100px); } 30% { opacity: 0.4; } 100% { opacity: 0.4; transform: translate(-200px, -120px); } }
+@keyframes wRise { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes wZoom { to { transform: scale(7); opacity: 0; } }
+@keyframes wAppIn { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: scale(1); } }
+@keyframes wFade { to { opacity: 0; } }
