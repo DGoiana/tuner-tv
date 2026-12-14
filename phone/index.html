@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1e">
+<title>Tuner · Send to TV</title>
+<style>
+  :root { --bg:#0b0f1e; --panel:#141a30; --line:#232b48; --text:#eef1ff; --muted:#7a83a6; --accent:#8b9bff; --ink:#0b0f1e; --ok:#4fe0a0; --err:#ff6b7d; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:radial-gradient(ellipse 600px 400px at 0% 0%, rgba(110,125,255,.18), rgba(0,0,0,0) 70%), var(--bg); background-attachment:fixed; color:var(--text); font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust:100%; }
+  main { max-width:520px; margin:0 auto; padding:28px 20px calc(40px + env(safe-area-inset-bottom)); }
+  .brand { display:flex; align-items:center; font-weight:700; font-size:22px; }
+  .mark { width:26px; height:26px; border-radius:7px; background:var(--accent); margin-right:10px; position:relative; }
+  .mark:after { content:""; position:absolute; left:10px; top:7px; border-left:9px solid var(--ink); border-top:6px solid transparent; border-bottom:6px solid transparent; }
+  h1 { font-size:28px; line-height:1.2; margin:26px 0 8px; }
+  .lead { color:var(--muted); font-size:16px; line-height:1.5; margin:0 0 24px; }
+  .tabs { display:flex; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:22px; }
+  .tabs button { flex:1; border:0; background:transparent; color:var(--muted); font:inherit; font-size:16px; font-weight:600; padding:11px 0; border-radius:9px; }
+  .tabs button.on { background:var(--accent); color:var(--ink); }
+  label { display:block; font-size:14px; font-weight:600; color:var(--muted); margin:0 0 7px; }
+  .field { margin-bottom:16px; }
+  .row { display:flex; gap:8px; }
+  input, select { width:100%; font:inherit; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px 14px; outline:none; -webkit-appearance:none; appearance:none; }
+  input:focus, select:focus { border-color:var(--accent); }
+  .paste { flex:none; border:1px solid var(--line); background:#1d2333; color:var(--text); font:inherit; font-size:15px; font-weight:600; border-radius:10px; padding:0 14px; }
+  .send { width:100%; border:0; border-radius:12px; background:var(--accent); color:var(--ink); font:inherit; font-size:18px; font-weight:700; padding:16px; margin-top:8px; }
+  .send:disabled { opacity:.55; }
+  .status { margin-top:20px; padding:14px 16px; border-radius:12px; background:var(--panel); border:1px solid var(--line); font-size:15px; line-height:1.45; display:none; }
+  .status.show { display:block; }
+  .status.ok { border-color:rgba(61,220,132,.5); color:#c9f5dc; }
+  .status.err { border-color:rgba(255,107,107,.5); color:#ffd0d0; }
+  .note { color:var(--muted); font-size:13px; line-height:1.5; margin-top:26px; display:flex; gap:8px; }
+  .note svg { width:16px; height:16px; flex:none; margin-top:2px; }
+  .hidden { display:none !important; }
+  .empty { margin-top:40px; padding:22px; border-radius:14px; background:var(--panel); border:1px solid var(--line); color:var(--muted); line-height:1.55; }
+  .empty b { color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="mark"></span>Tuner</div>
+
+  <div id="no-session" class="empty hidden">
+    <b>Scan the code on your TV to start.</b><br>
+    In the Tuner app on your TV, open <b>Playlists &amp; settings</b>, then point your phone's camera at the QR code there.
+  </div>
+
+  <div id="app" class="hidden">
+    <h1>Send a playlist to your TV</h1>
+    <p class="lead">Paste the details from your IPTV provider. They'll show up on your TV in a few seconds.</p>
+
+    <div class="tabs">
+      <button type="button" id="tab-m3u" class="on">M3U link</button>
+      <button type="button" id="tab-xt">Xtream Codes</button>
+    </div>
+
+    <form id="form" autocomplete="off" novalidate>
+      <div id="pane-m3u">
+        <div class="field">
+          <label for="m3u-url">Playlist link</label>
+          <div class="row">
+            <input id="m3u-url" type="url" inputmode="url" placeholder="http://provider.com/playlist.m3u" autocapitalize="off" spellcheck="false">
+            <button type="button" class="paste" data-target="m3u-url">Paste</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="m3u-name">Name (optional)</label>
+          <input id="m3u-name" type="text" placeholder="e.g. Home TV">
+        </div>
+      </div>
+
+      <div id="pane-xt" class="hidden">
+        <div class="field">
+          <label for="xt-server">Server</label>
+          <div class="row">
+            <input id="xt-server" type="url" inputmode="url" placeholder="http://provider.com:8080" autocapitalize="off" spellcheck="false">
+            <button type="button" class="paste" data-target="xt-server">Paste</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="xt-user">Username</label>
+          <input id="xt-user" type="text" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="xt-pass">Password</label>
+          <input id="xt-pass" type="password" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="xt-fmt">Stream format</label>
+          <select id="xt-fmt">
+            <option value="ts">MPEG-TS (.ts) – works with most providers</option>
+            <option value="hls">HLS (.m3u8)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="send" id="send">Send to TV</button>
+    </form>
+
+    <div id="status" class="status"></div>
+
+    <div class="note">
+      <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Your details are encrypted on this phone before they're sent. Only your TV holds the key, so the relay passing them along can't read them.</span>
+    </div>
+  </div>
+</main>
+
+<script>
+/*
+ * PairCrypto – small, dependency-free encryption for phone → TV pairing.
+ * ChaCha20 for encryption + HMAC-SHA256 for integrity (encrypt-then-MAC).
+ * Shared by the TV app and the phone page. Plain ES5 so it runs on older TVs.
+ *
+ * Sealed format (base64url): nonce(12) || ciphertext || tag(32)
+ */
+var PairCrypto = (function () {
+  'use strict';
+
+  /* ---------- SHA-256 ---------- */
+  var K = [], H0 = [];
+  (function () {
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) | 0; }
+    var n = 2, found = 0;
+    while (found < 64) {
+      var prime = true;
+      for (var f = 2; f * f <= n; f++) if (n % f === 0) { prime = false; break; }
+      if (prime) {
+        if (found < 8) H0[found] = frac(Math.pow(n, 1 / 2));
+        K[found] = frac(Math.pow(n, 1 / 3));
+        found++;
+      }
+      n++;
+    }
+  })();
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256(bytes) {
+    var l = bytes.length;
+    var padded = ((l + 9 + 63) >> 6) << 6;
+    var m = new Uint8Array(padded), i;
+    m.set(bytes);
+    m[l] = 0x80;
+    var hi = Math.floor(l / 536870912), lo = (l * 8) >>> 0;
+    m[padded - 8] = (hi >>> 24) & 255; m[padded - 7] = (hi >>> 16) & 255;
+    m[padded - 6] = (hi >>> 8) & 255;  m[padded - 5] = hi & 255;
+    m[padded - 4] = (lo >>> 24) & 255; m[padded - 3] = (lo >>> 16) & 255;
+    m[padded - 2] = (lo >>> 8) & 255;  m[padded - 1] = lo & 255;
+
+    var h = H0.slice(), W = new Array(64);
+    for (var off = 0; off < padded; off += 64) {
+      for (i = 0; i < 16; i++) {
+        var p = off + i * 4;
+        W[i] = (m[p] << 24) | (m[p + 1] << 16) | (m[p + 2] << 8) | m[p + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+        var s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+      }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (hh + S1 + ch + K[i] + W[i]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+      h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    var out = new Uint8Array(32);
+    for (i = 0; i < 8; i++) {
+      out[i * 4] = (h[i] >>> 24) & 255; out[i * 4 + 1] = (h[i] >>> 16) & 255;
+      out[i * 4 + 2] = (h[i] >>> 8) & 255; out[i * 4 + 3] = h[i] & 255;
+    }
+    return out;
+  }
+
+  function concat(a, b) {
+    var out = new Uint8Array(a.length + b.length);
+    out.set(a); out.set(b, a.length);
+    return out;
+  }
+
+  function hmac(key, msg) {
+    if (key.length > 64) key = sha256(key);
+    var k = new Uint8Array(64), ip = new Uint8Array(64), op = new Uint8Array(64), i;
+    k.set(key);
+    for (i = 0; i < 64; i++) { ip[i] = k[i] ^ 0x36; op[i] = k[i] ^ 0x5c; }
+    return sha256(concat(op, sha256(concat(ip, msg))));
+  }
+
+  /* ---------- ChaCha20 (RFC 8439 block function) ---------- */
+  function chacha20(key, nonce, input, counter) {
+    var st = new Uint32Array(16), x = new Uint32Array(16), i;
+    st[0] = 0x61707865; st[1] = 0x3320646e; st[2] = 0x79622d32; st[3] = 0x6b206574;
+    for (i = 0; i < 8; i++) st[4 + i] = key[i * 4] | (key[i * 4 + 1] << 8) | (key[i * 4 + 2] << 16) | (key[i * 4 + 3] << 24);
+    st[12] = counter || 0;
+    for (i = 0; i < 3; i++) st[13 + i] = nonce[i * 4] | (nonce[i * 4 + 1] << 8) | (nonce[i * 4 + 2] << 16) | (nonce[i * 4 + 3] << 24);
+
+    function q(a, b, c, d) {
+      x[a] += x[b]; x[d] ^= x[a]; x[d] = (x[d] << 16) | (x[d] >>> 16);
+      x[c] += x[d]; x[b] ^= x[c]; x[b] = (x[b] << 12) | (x[b] >>> 20);
+      x[a] += x[b]; x[d] ^= x[a]; x[d] = (x[d] << 8) | (x[d] >>> 24);
+      x[c] += x[d]; x[b] ^= x[c]; x[b] = (x[b] << 7) | (x[b] >>> 25);
+    }
+
+    var out = new Uint8Array(input.length), block = new Uint8Array(64);
+    for (var pos = 0; pos < input.length; pos += 64) {
+      x.set(st);
+      for (i = 0; i < 10; i++) {
+        q(0, 4, 8, 12); q(1, 5, 9, 13); q(2, 6, 10, 14); q(3, 7, 11, 15);
+        q(0, 5, 10, 15); q(1, 6, 11, 12); q(2, 7, 8, 13); q(3, 4, 9, 14);
+      }
+      for (i = 0; i < 16; i++) {
+        var w = (x[i] + st[i]) >>> 0;
+        block[i * 4] = w & 255; block[i * 4 + 1] = (w >>> 8) & 255;
+        block[i * 4 + 2] = (w >>> 16) & 255; block[i * 4 + 3] = (w >>> 24) & 255;
+      }
+      var n = Math.min(64, input.length - pos);
+      for (i = 0; i < n; i++) out[pos + i] = input[pos + i] ^ block[i];
+      st[12] = (st[12] + 1) >>> 0;
+    }
+    return out;
+  }
+
+  /* ---------- encoding helpers ---------- */
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function b64u(bytes) {
+    var s = '', i;
+    for (i = 0; i < bytes.length; i += 3) {
+      var n = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
+      s += B64.charAt((n >>> 18) & 63) + B64.charAt((n >>> 12) & 63);
+      if (i + 1 < bytes.length) s += B64.charAt((n >>> 6) & 63);
+      if (i + 2 < bytes.length) s += B64.charAt(n & 63);
+    }
+    return s;
+  }
+
+  function unb64u(str) {
+    str = String(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/[=\s]/g, '');
+    var out = new Uint8Array(Math.floor(str.length * 3 / 4)), o = 0, buf = 0, bits = 0;
+    for (var i = 0; i < str.length; i++) {
+      var v = B64.indexOf(str.charAt(i));
+      if (v < 0) throw new Error('bad base64');
+      buf = (buf << 6) | v; bits += 6;
+      if (bits >= 8) { bits -= 8; out[o++] = (buf >>> bits) & 255; }
+    }
+    return out.subarray(0, o);
+  }
+
+  function utf8(str) {
+    var s = unescape(encodeURIComponent(str)), out = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  function fromUtf8(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return decodeURIComponent(escape(s));
+  }
+
+  function randomBytes(n) {
+    var out = new Uint8Array(n);
+    var c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) {
+      c.getRandomValues(out);
+    } else {
+      // Very old engines only. Not cryptographically strong.
+      for (var i = 0; i < n; i++) out[i] = Math.floor(Math.random() * 256);
+    }
+    return out;
+  }
+
+  /* ---------- seal / open ---------- */
+  function subkeys(key) {
+    return { enc: hmac(key, utf8('tuner-enc-v1')), mac: hmac(key, utf8('tuner-mac-v1')) };
+  }
+
+  function seal(key, obj) {
+    var k = subkeys(key);
+    var nonce = randomBytes(12);
+    var ct = chacha20(k.enc, nonce, utf8(JSON.stringify(obj)), 1);
+    var body = concat(nonce, ct);
+    return b64u(concat(body, hmac(k.mac, body)));
+  }
+
+  function open(key, str) {
+    try {
+      var all = unb64u(str);
+      if (all.length < 12 + 32) return null;
+      var body = all.subarray(0, all.length - 32), tag = all.subarray(all.length - 32);
+      var k = subkeys(key);
+      var expect = hmac(k.mac, body), diff = 0;
+      for (var i = 0; i < 32; i++) diff |= expect[i] ^ tag[i];
+      if (diff !== 0) return null;
+      var pt = chacha20(k.enc, body.subarray(0, 12), body.subarray(12), 1);
+      return JSON.parse(fromUtf8(pt));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  return {
+    sha256: sha256, hmac: hmac, chacha20: chacha20,
+    b64u: b64u, unb64u: unb64u, utf8: utf8,
+    randomBytes: randomBytes, seal: seal, open: open
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = PairCrypto;
+
+</script>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+
+  // #p=<topic>.<key>[&r=<relay>]
+  var params = {};
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) {
+    var i = kv.indexOf('=');
+    if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+  });
+  var m = /^(tuner_[A-Za-z0-9_-]{8,60})\.([A-Za-z0-9_-]{43})$/.exec(params.p || '');
+  if (!m) { $('no-session').classList.remove('hidden'); return; }
+  var topic = m[1], key = PairCrypto.unb64u(m[2]);
+  var relay = (params.r && /^https?:\/\//i.test(params.r) ? params.r : 'https://ntfy.sh').replace(/\/+$/, '');
+  $('app').classList.remove('hidden');
+
+  var mode = 'm3u';
+  function setMode(m) {
+    mode = m;
+    $('tab-m3u').className = m === 'm3u' ? 'on' : '';
+    $('tab-xt').className = m === 'xt' ? 'on' : '';
+    $('pane-m3u').classList.toggle('hidden', m !== 'm3u');
+    $('pane-xt').classList.toggle('hidden', m !== 'xt');
+    hideStatus();
+  }
+  $('tab-m3u').onclick = function () { setMode('m3u'); };
+  $('tab-xt').onclick = function () { setMode('xt'); };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.paste'), function (btn) {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { btn.classList.add('hidden'); return; }
+    btn.onclick = function () {
+      navigator.clipboard.readText().then(function (t) {
+        $(btn.getAttribute('data-target')).value = (t || '').trim();
+      }).catch(function () {
+        showStatus('err', 'Your browser blocked pasting. Long-press the box and choose Paste instead.');
+      });
+    };
+  });
+
+  function showStatus(kind, html) {
+    var s = $('status');
+    s.className = 'status show ' + (kind || '');
+    s.innerHTML = html;
+  }
+  function hideStatus() { $('status').className = 'status'; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function val(id) { return $(id).value.trim(); }
+
+  function buildPayload() {
+    if (mode === 'm3u') {
+      var url = val('m3u-url');
+      if (!/^https?:\/\/\S+$/i.test(url)) return { error: 'Enter a playlist link that starts with http:// or https://' };
+      return { kind: 'playlist', type: 'url', url: url, name: val('m3u-name') };
+    }
+    var server = val('xt-server'), user = val('xt-user'), pass = $('xt-pass').value;
+    if (!server) return { error: 'Enter the server address' };
+    if (!user || !pass) return { error: 'Enter your username and password' };
+    return { kind: 'playlist', type: 'xtream', server: server, user: user, pass: pass, fmt: $('xt-fmt').value };
+  }
+
+  var busy = false;
+  $('form').onsubmit = function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var p = buildPayload();
+    if (p.error) { showStatus('err', esc(p.error)); return; }
+    busy = true;
+    $('send').disabled = true;
+    showStatus('', 'Sending…');
+    fetch(relay + '/' + topic, { method: 'POST', body: PairCrypto.seal(key, p) })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (msg) {
+        showStatus('', 'Sent. Waiting for your TV to confirm…');
+        waitForAck(msg && msg.id, Date.now());
+      })
+      .catch(function () {
+        done();
+        showStatus('err', 'Couldn\'t send. Check your phone\'s internet connection and try again.');
+      });
+  };
+
+  function done() { busy = false; $('send').disabled = false; }
+
+  function waitForAck(sinceId, started) {
+    if (Date.now() - started > 60000) {
+      done();
+      showStatus('err', 'Your TV didn\'t answer. Make sure Tuner is open on <b>Playlists &amp; settings</b> with the QR code showing, then press Send again.');
+      return;
+    }
+    setTimeout(function () {
+      fetch(relay + '/' + topic + '/json?poll=1&since=' + encodeURIComponent(sinceId || 'all'))
+        .then(function (r) { return r.text(); })
+        .then(function (text) {
+          var lines = text.split('\n'), ack = null;
+          for (var i = 0; i < lines.length; i++) {
+            if (!lines[i]) continue;
+            try {
+              var msg = JSON.parse(lines[i]);
+              if (msg.event !== 'message') continue;
+              var body = PairCrypto.open(key, msg.message || '');
+              if (body && body.kind === 'ack') ack = body;
+            } catch (e) {}
+          }
+          if (!ack) return waitForAck(sinceId, started);
+          done();
+          if (ack.ok) {
+            showStatus('ok', '<b>Added to your TV.</b><br>' + esc(ack.name || 'Your playlist') + ' is loading now. You can close this page.');
+          } else {
+            showStatus('err', 'Your TV couldn\'t use that: ' + esc(ack.error || 'unknown error') + '.');
+          }
+        })
+        .catch(function () { waitForAck(sinceId, started); });
+    }, 2500);
+  }
+})();
+</script>
+</body>
+</html>

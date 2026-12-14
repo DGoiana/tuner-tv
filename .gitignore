@@ -1,0 +1,9 @@
+*.wgt
+.DS_Store
+.project
+.tproject
+.settings/
+.buildResult/
+.sign/
+author-signature.xml
+signature1.xml

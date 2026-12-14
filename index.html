@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, user-scalable=no">
+  <title>Tuner</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="browse">
+    <header id="header">
+      <div class="brand"><span class="brand-mark"></span>Tuner</div>
+      <div id="hdr-playlist"></div>
+      <div id="clock"></div>
+    </header>
+
+    <div id="groups" class="vlist"></div>
+
+    <div id="channels-col">
+      <div id="list-head">
+        <div id="list-title"></div>
+        <div id="list-count"></div>
+      </div>
+      <div id="search-box">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+        <input id="search-input" type="text" autocomplete="off" placeholder="Search channels">
+      </div>
+      <div id="channels" class="vlist"></div>
+    </div>
+
+    <div id="side">
+      <div id="preview-frame"></div>
+      <div id="info">
+        <div class="info-label" id="info-label">Now playing</div>
+        <div class="info-main">
+          <div id="info-logo"></div>
+          <div>
+            <div id="info-name"></div>
+            <div id="info-meta"></div>
+          </div>
+        </div>
+        <div id="info-status"></div>
+      </div>
+      <div id="hints"></div>
+    </div>
+  </div>
+
+  <!-- Video surfaces: AVPlay on the TV, <video> when previewing in a browser -->
+  <object id="av-player" type="application/avplayer"></object>
+  <video id="html5-video" playsinline></video>
+  <div id="preview-mask"></div>
+  <div id="stage-msg"></div>
+
+  <div id="osd">
+    <div id="osd-logo"></div>
+    <div class="osd-text">
+      <div id="osd-num"></div>
+      <div id="osd-name"></div>
+      <div id="osd-meta"></div>
+    </div>
+    <div id="osd-right">
+      <div id="osd-status"></div>
+      <div id="osd-hint">&#9650;&#9660; Change channel &nbsp;&middot;&nbsp; BACK Channel list</div>
+    </div>
+  </div>
+
+  <div id="numentry"></div>
+
+  <div id="settings"><div class="panel" id="settings-body"></div></div>
+
+  <div id="loading"><div class="spinner"></div><div id="loading-text"></div></div>
+  <div id="toast"></div>
+
+  <script src="$WEBAPIS/webapis/webapis.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/paircrypto.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/pair.js"></script>
+  <script src="js/m3u.js"></script>
+  <script src="js/vlist.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
